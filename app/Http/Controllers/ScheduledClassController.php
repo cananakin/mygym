@@ -69,8 +69,8 @@ class ScheduledClassController extends Controller
 
         ClassCancelled::dispatch($schedule);
 
-        //$schedule->delete();
-        //$schedule->members()->detach();
+        $schedule->delete();
+        $schedule->members()->detach();
 
         return to_route('schedule.index');
     }
