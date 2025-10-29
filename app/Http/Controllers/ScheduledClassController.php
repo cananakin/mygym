@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Events\ClassCancelled;
 use App\Models\ClassType;
 use App\Models\ScheduledClass;
 use Illuminate\Http\Request;
@@ -13,7 +14,7 @@ class ScheduledClassController extends Controller
      */
     public function index()
     {
-        $scheduledClasses = auth()->user()->scheduledClasses()->where('date_time', '>', now())->oldest('date_time')->get();
+        $scheduledClasses = auth()->user()->scheduledClasses()->upcoming()->oldest('date_time')->get();
         return view('instructor.index')->with('scheduledClasses', $scheduledClasses);;
     }
 
@@ -60,12 +61,16 @@ class ScheduledClassController extends Controller
     /**
      * Remove the specified resource from storage.
      */
-    public function destroy(ScheduledClass $scheduledClass)
+    public function destroy(ScheduledClass $schedule)
     {
-        if(auth()->user()->cannot('delete', $scheduledClass)) {
+        if(auth()->user()->cannot('delete', $schedule)) {
             abort(403);
         }
-        $scheduledClass->delete();
+
+        ClassCancelled::dispatch($schedule);
+
+        //$schedule->delete();
+        //$schedule->members()->detach();
 
         return to_route('schedule.index');
     }
